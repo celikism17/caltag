@@ -1,66 +1,31 @@
-import { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { TopBar, toast } from '../components/ui';
-import { openCustomerPortal, refreshSubscription, signOut, startCheckout } from '../lib/auth';
+import { Link } from 'react-router-dom';
+import { TopBar } from '../components/ui';
+import { signOut } from '../lib/auth';
 import { fmtDate } from '../lib/format';
 import { useAccess, useT } from '../lib/hooks';
 import { useStore } from '../lib/store';
 import { PRICE_LABEL, TRIAL_DAYS } from '../lib/subscription';
-import { isCloudEnabled } from '../lib/supabase';
+import { isCloudEnabled } from '../lib/firebase';
 import type { TKey } from '../i18n';
 
 const FEATURES: TKey[] = ['pr.f1', 'pr.f2', 'pr.f3', 'pr.f4', 'pr.f5', 'pr.f6', 'pr.f7', 'pr.f8'];
 
+/**
+ * Subscription status page / paywall.
+ * Purchases happen through the App Store / Google Play (to be wired with RevenueCat in the mobile build);
+ * the subscription state is read from Firestore `subscriptions/{uid}`.
+ */
 export default function Premium() {
   const t = useT();
-  const [params] = useSearchParams();
   const access = useAccess();
   const cloud = useStore((s) => s.cloud);
-  const [busy, setBusy] = useState(false);
   const locked = !access.hasAccess;
-  const status = params.get('status');
   const period = t('pr.period');
-
-  useEffect(() => {
-    if (status !== 'success') return;
-    toast(t('pr.activating'));
-    // The Stripe webhook may take a few seconds to be processed
-    let n = 0;
-    const timer = setInterval(async () => {
-      n++;
-      await refreshSubscription();
-      if (n >= 10) clearInterval(timer);
-    }, 3000);
-    void refreshSubscription();
-    return () => clearInterval(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [status]);
-
-  const buy = async () => {
-    setBusy(true);
-    try {
-      await startCheckout();
-    } catch (e) {
-      toast((e as Error).message || t('pr.checkoutFail'));
-      setBusy(false);
-    }
-  };
-
-  const portal = async () => {
-    setBusy(true);
-    try {
-      await openCustomerPortal();
-    } catch (e) {
-      toast((e as Error).message || t('pr.portalFail'));
-      setBusy(false);
-    }
-  };
 
   return (
     <>
       <TopBar back={locked ? undefined : true} title={t('pr.title')} />
       <main className="page no-nav">
-        {status === 'cancel' && <div className="banner warn">{t('pr.canceled')}</div>}
         <div className="hero">
           {access.isPremium ? (
             <>
@@ -97,9 +62,9 @@ export default function Premium() {
         {!isCloudEnabled ? (
           <div className="banner warn">{t('pr.notConfigured')}</div>
         ) : access.isPremium ? (
-          <button className="btn block" disabled={busy} onClick={portal}>{t('pr.manage')}</button>
+          <div className="banner info">{t('pr.manageStore')}</div>
         ) : (
-          <button className="btn block" disabled={busy || !cloud} onClick={buy}>{busy ? t('pr.redirecting') : t('pr.subscribe', { price: PRICE_LABEL, period })}</button>
+          <div className="banner info">{t('pr.storeOnly')}</div>
         )}
 
         <p className="small muted center mt">{t('pr.secure')}</p>

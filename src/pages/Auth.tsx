@@ -1,21 +1,16 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Seg, toast } from '../components/ui';
+import { Seg } from '../components/ui';
 import { LanguagePicker } from '../components/LanguagePicker';
-import { sendPasswordReset, signIn, signUp, updatePassword } from '../lib/auth';
+import { authErrorKey, sendPasswordReset, signIn, signUp } from '../lib/auth';
 import { useT } from '../lib/hooks';
 import { PRICE_LABEL, TRIAL_DAYS } from '../lib/subscription';
 import { t as tr } from '../i18n';
 
 type Mode = 'login' | 'register' | 'forgot';
 
-function authError(msg: string): string {
-  if (/invalid login/i.test(msg)) return tr('au.invalid');
-  if (/already registered/i.test(msg)) return tr('au.exists');
-  if (/email not confirmed/i.test(msg)) return tr('au.notConfirmed');
-  if (/password should be/i.test(msg)) return tr('au.pwShort');
-  if (/rate limit/i.test(msg)) return tr('au.rate');
-  return msg;
+function authError(e: unknown): string {
+  const key = authErrorKey((e as { code?: string }).code);
+  return key ? tr(key) : (e as Error).message;
 }
 
 export default function Auth() {
@@ -33,8 +28,7 @@ export default function Auth() {
     setErr(null); setInfo(null); setBusy(true);
     try {
       if (mode === 'register') {
-        const r = await signUp(email.trim(), password, name.trim());
-        if (r.needsConfirmation) setInfo(t('au.created'));
+        await signUp(email.trim(), password, name.trim());
       } else if (mode === 'login') {
         await signIn(email.trim(), password);
       } else {
@@ -42,7 +36,7 @@ export default function Auth() {
         setInfo(t('au.resetSent'));
       }
     } catch (e) {
-      setErr(authError((e as Error).message));
+      setErr(authError(e));
     } finally {
       setBusy(false);
     }
@@ -78,34 +72,6 @@ export default function Auth() {
       </div>
       <div className="spacer" />
       <p className="small muted center">{t('au.terms')}</p>
-    </div>
-  );
-}
-
-export function ResetPassword() {
-  const t = useT();
-  const [pw, setPw] = useState('');
-  const [busy, setBusy] = useState(false);
-  const nav = useNavigate();
-  return (
-    <div className="onb">
-      <h1>{t('au.newPw')}</h1>
-      <form onSubmit={async (e) => {
-        e.preventDefault();
-        setBusy(true);
-        try {
-          await updatePassword(pw);
-          toast(t('au.pwUpdated'));
-          nav('/', { replace: true });
-        } catch (er) {
-          toast(authError((er as Error).message));
-        } finally {
-          setBusy(false);
-        }
-      }}>
-        <label className="field"><span>{t('au.newPwLabel')}</span><input className="input" type="password" minLength={6} required value={pw} onChange={(e) => setPw(e.target.value)} /></label>
-        <button className="btn block" disabled={busy}>{t('common.save')}</button>
-      </form>
     </div>
   );
 }

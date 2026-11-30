@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
+import {
+  addDoc, collection, deleteDoc, doc, getDocs, limit, orderBy, query, serverTimestamp, setDoc, type Timestamp,
+} from 'firebase/firestore';
 import type { CommunityPost } from '../types';
 import { Empty, TopBar, toast } from '../components/ui';
 import { useStore } from '../lib/store';
-import { supabase } from '../lib/supabase';
+import { db } from '../lib/firebase';
 import { useT } from '../lib/hooks';
 import { fmtDate } from '../lib/format';
 import { t as tr } from '../i18n';
@@ -24,17 +27,28 @@ export default function Community() {
   const [loading, setLoading] = useState(false);
 
   const load = useCallback(async () => {
-    if (!supabase) return;
+    if (!db) return;
     setLoading(true);
-    const { data, error } = await supabase.from('community_posts').select('id,user_id,author,text,created_at').order('created_at', { ascending: false }).limit(100);
-    setLoading(false);
-    if (error) toast(tr('cm.loadFail'));
-    else setPosts((data ?? []) as CommunityPost[]);
+    try {
+      const snap = await getDocs(query(collection(db, 'community_posts'), orderBy('created_at', 'desc'), limit(100)));
+      setPosts(
+        snap.docs
+          .filter((d) => !d.data().hidden) // posts hidden by a moderator
+          .map((d) => {
+            const v = d.data() as { user_id: string; author: string; text: string; created_at?: Timestamp | null };
+            return { id: d.id, user_id: v.user_id, author: v.author, text: v.text, created_at: (v.created_at?.toDate() ?? new Date()).toISOString() };
+          }),
+      );
+    } catch {
+      toast(tr('cm.loadFail'));
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { if (cloud) void load(); }, [load, cloud]);
 
-  if (!supabase || !cloud) {
+  if (!db || !cloud) {
     return (
       <>
         <TopBar back title={t('cm.title')} />
@@ -44,25 +58,39 @@ export default function Community() {
       </>
     );
   }
+  const fs = db;
 
   const post = async () => {
     const body = text.trim();
     if (!body) return;
-    const { error } = await supabase!.from('community_posts').insert({ user_id: cloud.userId, author: name || cloud.email.split('@')[0], text: body.slice(0, 1000) });
-    if (error) { toast(t('cm.postFail')); return; }
-    setText('');
-    void load();
+    try {
+      await addDoc(collection(fs, 'community_posts'), {
+        user_id: cloud.userId,
+        author: (name || cloud.email.split('@')[0]).slice(0, 60),
+        text: body.slice(0, 1000),
+        hidden: false,
+        created_at: serverTimestamp(),
+      });
+      setText('');
+      void load();
+    } catch {
+      toast(t('cm.postFail'));
+    }
   };
 
   const del = async (id: string) => {
     if (!confirm(t('cm.deleteConfirm'))) return;
-    await supabase!.from('community_posts').delete().eq('id', id);
+    await deleteDoc(doc(fs, 'community_posts', id)).catch(() => undefined);
     void load();
   };
 
   const report = async (id: string) => {
-    const { error } = await supabase!.from('community_reports').insert({ post_id: id, reporter_id: cloud.userId });
-    toast(error ? t('cm.reportFail') : t('cm.reported'));
+    try {
+      await setDoc(doc(fs, 'community_reports', `${id}_${cloud.userId}`), { post_id: id, reporter_id: cloud.userId, created_at: serverTimestamp() });
+      toast(t('cm.reported'));
+    } catch {
+      toast(t('cm.reportFail'));
+    }
   };
 
   return (

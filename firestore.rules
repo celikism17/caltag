@@ -1,0 +1,88 @@
+rules_version = '2';
+
+// Caltag — Firestore security rules
+// Paste into Firebase Console → Firestore Database → Rules, or deploy with: npx firebase deploy --only firestore:rules
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // 90-day free period (from the server clock) OR a paid period that has not ended yet.
+    function hasAccess() {
+      let account = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+      let subPath = /databases/$(database)/documents/subscriptions/$(request.auth.uid);
+      return account.trial_started_at + duration.value(90, 'd') > request.time
+        || (exists(subPath) && get(subPath).data.active_until > request.time);
+    }
+
+    // ---- Account: created once on first sign-in; the trial start can never be changed ----
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['display_name', 'trial_started_at'])
+        && request.resource.data.trial_started_at == request.time
+        && request.resource.data.display_name is string
+        && request.resource.data.display_name.size() <= 60;
+      allow update: if isOwner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['display_name'])
+        && request.resource.data.display_name is string
+        && request.resource.data.display_name.size() <= 60;
+      allow delete: if false;
+
+      // ---- Diary, weights, water, recipes… (one document per record) ----
+      match /records/{key} {
+        allow read: if isOwner(uid);
+        allow create, update: if isOwner(uid) && hasAccess()
+          && request.resource.data.keys().hasOnly(['collection', 'id', 'data', 'deleted', 'updated_at'])
+          && request.resource.data.collection in ['profile', 'entries', 'exercises', 'weights', 'water', 'journal',
+                                                  'recipes', 'savedMeals', 'customFoods', 'fasts', 'favorites']
+          && request.resource.data.id is string
+          && request.resource.data.deleted is bool
+          && request.resource.data.updated_at is string;
+        // Users can always delete their own data (privacy law)
+        allow delete: if isOwner(uid);
+      }
+    }
+
+    // ---- Subscription state: written only by the backend (RevenueCat webhook / Admin SDK) ----
+    match /subscriptions/{uid} {
+      allow read: if isOwner(uid);
+      allow write: if false;
+    }
+
+    // ---- Community ----
+    match /community_posts/{postId} {
+      allow read: if signedIn();
+      allow create: if signedIn() && hasAccess()
+        && request.resource.data.keys().hasOnly(['user_id', 'author', 'text', 'hidden', 'created_at'])
+        && request.resource.data.user_id == request.auth.uid
+        && request.resource.data.hidden == false
+        && request.resource.data.created_at == request.time
+        && request.resource.data.author is string && request.resource.data.author.size() > 0 && request.resource.data.author.size() <= 60
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 1000;
+      allow update: if false; // moderators hide posts from the Firebase console
+      allow delete: if signedIn() && resource.data.user_id == request.auth.uid;
+    }
+
+    match /community_reports/{reportId} {
+      allow read: if false;
+      allow create: if signedIn()
+        && reportId == request.resource.data.post_id + '_' + request.auth.uid
+        && request.resource.data.keys().hasOnly(['post_id', 'reporter_id', 'created_at'])
+        && request.resource.data.reporter_id == request.auth.uid
+        && request.resource.data.created_at == request.time;
+      allow update, delete: if false;
+    }
+
+    // Everything else is closed
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

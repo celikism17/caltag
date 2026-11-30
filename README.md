@@ -2,7 +2,7 @@
 
 Kalori, makro, egzersiz, su, kilo ve aralıklı oruç takibi yapan, mobil uyumlu bir web uygulaması. **Ana dil İngilizce**; Türkçe, İspanyolca ve Almanca seçilebilir (PWA — telefona "Ana ekrana ekle" ile uygulama gibi kurulur).
 
-**İş modeli:** İlk 3 ay (90 gün) ücretsiz → sonra **$9.90/ay** abonelik (Stripe).
+**İş modeli:** İlk 3 ay (90 gün) ücretsiz → sonra **$9.90/ay** abonelik (App Store / Google Play).
 
 ## Özellikler
 
@@ -19,68 +19,59 @@ Kalori, makro, egzersiz, su, kilo ve aralıklı oruç takibi yapan, mobil uyumlu
 | Su | Bardak bardak takip, ayarlanabilir bardak boyu, özel miktar (100–1000 ml), kalan miktar ve hedef bildirimi, raporlarda günlük su grafiği |
 | Diğer | aralıklı oruç zamanlayıcısı (12:12 … 24 sa), günlük notları + ruh hali, topluluk akışı (bildir/otomatik gizle), seri (streak) |
 | Ayarlar | Hedefler (otomatik Mifflin-St Jeor veya elle), makro yüzdeleri + hazır şablonlar (keto vb.), kg/lb, kcal/kJ, cm/ft, açık/koyu tema, hatırlatıcı bildirimleri, CSV/JSON dışa aktarma, tüm veriyi silme |
-| Hesap | E-posta ile kayıt/giriş, şifre sıfırlama, tüm cihazlarda bulut senkronizasyonu, çevrimdışı çalışma |
-| Abonelik | 90 gün deneme, son 14 günde uyarı, süre bitince kilit, Stripe Checkout ile ödeme, müşteri portalı (iptal/kart değişimi). Kural sunucuda da (RLS) zorlanır |
+| Hesap | E-posta ile kayıt/giriş (Firebase), şifre sıfırlama, tüm cihazlarda bulut senkronizasyonu, çevrimdışı çalışma |
+| Abonelik | 90 gün deneme (sunucu saatine göre), son 14 günde uyarı, süre bitince kilit; ödeme App Store / Google Play üzerinden (RevenueCat ile eklenecek) |
 
 ## Hızlı başlangıç (yerel)
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173
-npm test           # birim testleri
-npm run build      # dist/ klasörüne üretim çıktısı
+npm run dev          # http://localhost:5173
+npm test             # birim testleri (hesaplamalar, abonelik, 4 dil)
+npm run test:rules   # Firestore güvenlik kuralı testleri (emülatörde)
+npm run build        # dist/ klasörüne üretim çıktısı
 ```
 
-`.env.local` boşsa uygulama **yerel modda** çalışır: veriler sadece tarayıcıda saklanır, ödeme kapalıdır.
+`.env.local` boşsa uygulama **yerel modda** çalışır: veriler sadece cihazda saklanır.
 
-## Canlıya alma
+## Bulut: Firebase
 
-### 1) Supabase (veritabanı + giriş)
-1. https://supabase.com → yeni proje: **caltag**.
-2. **SQL Editor** → `supabase/migrations/20261130000000_caltag_init.sql` dosyasının tamamını yapıştırıp çalıştırın.
-3. **Authentication → URL Configuration**: Site URL = uygulamanızın adresi (ör. `https://caltag.app`).
-4. **Project Settings → API** sayfasındaki değerleri `.env.local` dosyasına yazın:
-   ```
-   VITE_SUPABASE_URL=https://xxxx.supabase.co
-   VITE_SUPABASE_ANON_KEY=eyJ...
-   ```
-   (`anon` anahtarı tarayıcıda görünmek için tasarlanmıştır; güvenlik RLS ile sağlanır. **service_role anahtarını asla buraya koymayın.**)
+1. https://console.firebase.google.com → **Proje oluştur** → `caltag`.
+2. **Authentication → Sign-in method → E-posta/Şifre**'yi etkinleştirin.
+3. **Firestore Database → Veritabanı oluştur** → konum `europe-west3 (Frankfurt)` → üretim modu.
+4. **Firestore → Kurallar** sekmesine bu depodaki `firestore.rules` dosyasının içeriğini yapıştırıp **Yayınla** deyin
+   (veya: `npx firebase login` → `npx firebase deploy --only firestore:rules --project <proje-id>`).
+5. **Proje ayarları → Uygulamalarınız → Web (`</>`)** ile bir web uygulaması kaydedin ve `firebaseConfig` değerlerini
+   `.env.local` dosyasına yazın (`.env.example`'a bakın). Bu değerler herkese açık tanımlayıcılardır; güvenlik kurallarla sağlanır.
 
-### 2) Stripe (ödeme)
-1. Stripe Dashboard → **Product catalog** → ürün "Caltag Premium", **Recurring, $9.90 / month** fiyat oluşturun → `price_...` kimliğini alın.
-2. Edge Function'ları deploy edin ve gizli anahtarları tanımlayın:
-   ```bash
-   npx supabase login
-   npx supabase link --project-ref <proje-ref>
-   npx supabase secrets set STRIPE_SECRET_KEY=sk_live_... STRIPE_PRICE_ID=price_... APP_ORIGIN=https://caltag.app TRIAL_DAYS=90
-   npx supabase functions deploy create-checkout-session
-   npx supabase functions deploy customer-portal
-   npx supabase functions deploy stripe-webhook --no-verify-jwt
-   ```
-3. Stripe → **Developers → Webhooks → Add endpoint**:
-   `https://<proje-ref>.supabase.co/functions/v1/stripe-webhook`
-   Olaylar: `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`.
-   Verilen `whsec_...` değerini kaydedin: `npx supabase secrets set STRIPE_WEBHOOK_SECRET=whsec_...`
-4. Stripe → **Settings → Billing → Customer portal**'ı etkinleştirin (iptal izni açık).
+### Veri modeli
+| Yol | İçerik | Kim yazar |
+|---|---|---|
+| `users/{uid}` | ad, `trial_started_at` (sunucu saati, değiştirilemez) | kullanıcı (bir kez) |
+| `users/{uid}/records/{koleksiyon~id}` | günlük, kilo, su, tarif… | kullanıcı (deneme/abonelik süresince) |
+| `subscriptions/{uid}` | `status`, `active_until` | yalnızca sunucu (RevenueCat) |
+| `community_posts`, `community_reports` | topluluk | kullanıcı |
 
-Deneme süresi bitmeden abone olan kullanıcıdan ilk ücret, 90 günlük süre dolunca alınır.
+**90 gün kuralı sunucuda zorlanır:** Deneme süresi bitince ve aktif abonelik yoksa Firestore yeni veri yazılmasını reddeder.
+Kullanıcı kendi verisini her zaman okuyabilir ve silebilir.
 
-### 3) Yayınlama
-`npm run build` → `dist/` klasörünü Vercel, Netlify, Cloudflare Pages veya herhangi bir statik barındırmaya yükleyin (HashRouter kullanıldığı için ek yönlendirme ayarı gerekmez).
+## Ödeme: App Store ve Google Play
 
-### App Store / Google Play
-Uygulama PWA olarak çalışır. Mağazalara koymak için Capacitor ile sarmalanabilir; ancak Apple ve Google, uygulama içi dijital abonelikler için kendi ödeme sistemlerini (StoreKit / Play Billing, ör. RevenueCat ile) zorunlu tutar — mağaza sürümünde Stripe yerine bunlar kullanılmalıdır.
+Uygulama mağazalarda yayınlanacağı için abonelik Apple/Google ödeme sistemiyle alınır (Stripe kullanılmaz).
+Planlanan yapı: **Capacitor** ile iOS/Android paketi + **RevenueCat** (iki mağazayı tek yerden yönetir).
+RevenueCat'in webhook'u `subscriptions/{uid}` belgesini yazacak; bunun için Firebase'in Blaze planı (kart gerekir,
+küçük kullanımda genelde ücretsiz) veya RevenueCat'in Firebase eklentisi kullanılır.
 
 ## Proje yapısı
 ```
 src/
-  data/        yerleşik yiyecekler ve egzersizler
-  lib/         hesaplamalar, depolama + senkronizasyon, abonelik, Supabase, Open Food Facts
+  i18n/        4 dil sözlüğü (en, tr, es, de)
+  data/        yerleşik yiyecekler ve egzersizler (4 dilde)
+  lib/         hesaplamalar, depolama + senkronizasyon, Firebase, abonelik, Open Food Facts
   pages/       ekranlar
   components/  ortak arayüz bileşenleri
-supabase/
-  migrations/  veritabanı şeması + RLS
-  functions/   Stripe checkout, portal, webhook
+tests/         Firestore güvenlik kuralı testleri
+firestore.rules
 ```
 
 ## Notlar

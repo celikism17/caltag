@@ -5,7 +5,8 @@ import type {
 } from '../types';
 import { nowISO, todayISO, uid } from './format';
 import type { SubStatus } from './subscription';
-import { supabase } from './supabase';
+import { isCloudEnabled } from './firebase';
+import { deleteAllRecords, fetchAllRecords, upsertRecords } from './cloud';
 import { DEFAULT_LANG, isLang, setLang } from '../i18n';
 
 export interface CollectionsState {
@@ -122,7 +123,7 @@ function load(): AppState {
       ...base,
       ...parsed,
       profile: normalizeProfile(parsed.profile),
-      cloud: null, // oturum her açılışta Supabase'den tazelenir
+      cloud: null, // oturum her açılışta Firebase'den tazelenir
       syncing: false,
     };
   } catch {
@@ -197,7 +198,7 @@ function writeQueue(q: QueueItem[]) {
 }
 
 function enqueue(item: QueueItem) {
-  if (!supabase) return;
+  if (!isCloudEnabled) return;
   const q = readQueue().filter((x) => !(x.collection === item.collection && x.id === item.id));
   q.push(item);
   writeQueue(q);
@@ -206,29 +207,25 @@ function enqueue(item: QueueItem) {
 
 let flushing = false;
 export async function flushQueue(): Promise<void> {
-  if (!supabase || !state.cloud || flushing) return;
+  if (!isCloudEnabled || !state.cloud || flushing) return;
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
   const q = readQueue();
   if (q.length === 0) return;
   flushing = true;
   try {
-    const rows = q.map((i) => ({
-      user_id: state.cloud!.userId,
-      collection: i.collection,
-      id: i.id,
-      data: i.data,
-      deleted: i.deleted,
-      updated_at: i.updated_at,
-    }));
-    const { error } = await supabase.from('user_records').upsert(rows, { onConflict: 'user_id,collection,id' });
-    if (!error) {
-      // Gönderim sırasında eklenenleri koru
-      const sent = new Set(q.map((i) => `${i.collection}:${i.id}:${i.updated_at}`));
-      writeQueue(readQueue().filter((i) => !sent.has(`${i.collection}:${i.id}:${i.updated_at}`)));
-      setState({ lastSyncAt: nowISO() });
-    } else {
-      console.warn('[Caltag] Sync error', error.message);
-    }
+    // Keep only the newest change per record
+    const latest = new Map<string, QueueItem>();
+    for (const i of q) latest.set(`${i.collection}:${i.id}`, i);
+    await upsertRecords(state.cloud.userId, [...latest.values()]);
+    // Items queued while sending stay in the queue
+    const sent = new Set(q.map((i) => `${i.collection}:${i.id}:${i.updated_at}`));
+    const remaining = readQueue().filter((i) => !sent.has(`${i.collection}:${i.id}:${i.updated_at}`));
+    writeQueue(remaining);
+    setState({ lastSyncAt: nowISO() });
+    if (remaining.length) setTimeout(() => void flushQueue(), 0);
+  } catch (e) {
+    // Offline or not allowed (e.g. trial ended): keep the queue and retry later
+    console.warn('[Caltag] Sync error', (e as Error).message);
   } finally {
     flushing = false;
   }
@@ -236,21 +233,10 @@ export async function flushQueue(): Promise<void> {
 
 /** Buluttaki tüm kayıtları çeker ve yerel verilerle birleştirir (en yeni kazanır). */
 export async function pullAndMerge(): Promise<void> {
-  if (!supabase || !state.cloud) return;
+  if (!isCloudEnabled || !state.cloud) return;
   setState({ syncing: true });
   try {
-    const all: { collection: string; id: string; data: unknown; deleted: boolean; updated_at: string }[] = [];
-    const pageSize = 1000;
-    for (let from = 0; ; from += pageSize) {
-      const { data, error } = await supabase
-        .from('user_records')
-        .select('collection,id,data,deleted,updated_at')
-        .eq('user_id', state.cloud.userId)
-        .range(from, from + pageSize - 1);
-      if (error) throw error;
-      all.push(...(data ?? []));
-      if (!data || data.length < pageSize) break;
-    }
+    const all = await fetchAllRecords(state.cloud.userId);
 
     const next: AppState = { ...state };
     const localNewer: QueueItem[] = [];
@@ -397,8 +383,9 @@ export function resetAllLocalData() {
 
 /** Bulut tarafındaki tüm kullanıcı kayıtlarını siler (hesap verisi sıfırlama) */
 export async function deleteCloudData(): Promise<void> {
-  if (!supabase || !state.cloud) return;
-  await supabase.from('user_records').delete().eq('user_id', state.cloud.userId);
+  if (!isCloudEnabled || !state.cloud) return;
+  writeQueue([]);
+  await deleteAllRecords(state.cloud.userId);
 }
 
 if (typeof window !== 'undefined') {

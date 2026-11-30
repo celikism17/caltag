@@ -433,7 +433,7 @@ export const en = {
 
   // community
   'cm.title': 'Community',
-  'cm.needCloud': 'The community requires a cloud account. Once Supabase is configured, you’ll see other users’ posts here.',
+  'cm.needCloud': 'The community requires a cloud account. Once Firebase is configured, you’ll see other users’ posts here.',
   'cm.loadFail': 'Couldn’t load the feed',
   'cm.postFail': 'Couldn’t post',
   'cm.deleteConfirm': 'Delete this post?',
@@ -534,7 +534,7 @@ export const en = {
   'st.signOut': '🚪 Sign out',
   'st.localMode': 'Local mode',
   'st.notSignedIn': 'Not signed in',
-  'st.localDesc': 'Data is stored only on this device. Configure Supabase for cloud sync.',
+  'st.localDesc': 'Data is stored only on this device. Configure Firebase for cloud sync.',
   'st.footer': 'Caltag v1.1.0 · Nutrition values are for information only and are not medical advice.',
 
   // reminders
@@ -556,10 +556,6 @@ export const en = {
   'pr.f6': 'Water tracking, intermittent fasting timer and journal',
   'pr.f7': 'Cloud sync across all your devices',
   'pr.f8': 'CSV/JSON data export',
-  'pr.activating': 'Payment received, activating your subscription…',
-  'pr.checkoutFail': 'Couldn’t start checkout',
-  'pr.portalFail': 'Couldn’t open the portal',
-  'pr.canceled': 'Payment canceled.',
   'pr.youArePremium': '👑 You’re a Premium member',
   'pr.canceledUntil': 'Your subscription was canceled; access continues until',
   'pr.nextRenewal': 'Next renewal:',
@@ -570,11 +566,10 @@ export const en = {
   'pr.firstFree': 'First {n} months free, then',
   'pr.cancelAnytime': 'Cancel anytime.',
   'pr.included': 'What’s included?',
-  'pr.notConfigured': 'The payment system isn’t configured yet (local mode). Subscriptions will be available once the app owner adds the Supabase and Stripe keys.',
-  'pr.manage': 'Manage / Cancel Subscription',
-  'pr.redirecting': 'Redirecting…',
-  'pr.subscribe': 'Subscribe — {price}/{period}',
-  'pr.secure': 'Payments are processed securely by Stripe. The subscription renews automatically each period unless canceled.',
+  'pr.notConfigured': 'The payment system isn’t configured yet (local mode). Subscriptions will be available once the app is connected to Firebase and published on the App Store and Google Play.',
+  'pr.secure': 'Payments are processed securely by Apple or Google. The subscription renews automatically each period unless canceled.',
+  'pr.storeOnly': 'Subscriptions are purchased in the Caltag app on the App Store and Google Play.',
+  'pr.manageStore': 'Manage or cancel your subscription in your App Store or Google Play account settings.',
   'pr.signOut': 'Sign out',
 
   // auth
@@ -583,7 +578,6 @@ export const en = {
   'au.notConfirmed': 'You haven’t verified your email yet. Check your inbox.',
   'au.pwShort': 'Password must be at least 6 characters.',
   'au.rate': 'Too many attempts. Please try again later.',
-  'au.created': 'Your account has been created! Click the verification link in your email, then sign in.',
   'au.resetSent': 'A password reset link has been sent to your email.',
   'au.lead': 'Your calorie counter and diet tracker. First {n} months free, then {price}/{period}.',
   'au.register': 'Sign Up',
@@ -597,13 +591,8 @@ export const en = {
   'au.forgot': 'Forgot password?',
   'au.backLogin': '← Back to sign in',
   'au.terms': 'By continuing you accept the Terms of Use and Privacy Policy.',
-  'au.newPw': 'Set a new password',
-  'au.newPwLabel': 'New password',
-  'au.pwUpdated': 'Your password has been updated',
   'au.notConfigured': 'Cloud accounts are not configured',
-  'au.payNotConfigured': 'The payment system is not configured. Please set up Supabase and Stripe.',
-  'au.checkoutFail': 'Couldn’t create a checkout session',
-  'au.portalFail': 'Couldn’t open the portal',
+  'au.payNotConfigured': 'The payment system is not configured yet.',
 
   // food categories
   'cat.breakfast': 'Breakfast Foods',

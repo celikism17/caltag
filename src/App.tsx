@@ -6,10 +6,10 @@ import { useAccess, useT } from './lib/hooks';
 import { t as tr } from './i18n';
 import { useReminders } from './lib/reminders';
 import { useStore } from './lib/store';
-import { isCloudEnabled } from './lib/supabase';
+import { isCloudEnabled } from './lib/firebase';
 import AddExercise from './pages/AddExercise';
 import AddFood from './pages/AddFood';
-import Auth, { ResetPassword } from './pages/Auth';
+import Auth from './pages/Auth';
 import Community from './pages/Community';
 import CustomFood from './pages/CustomFood';
 import Diary from './pages/Diary';
@@ -66,14 +66,14 @@ function Shell() {
   useT(); // dil değişince tüm kabuk yeniden çizilir
   useReminders();
 
-  if (isCloudEnabled && !cloud && loc.pathname !== '/reset-password') {
+  if (isCloudEnabled && !cloud) {
     return (
       <Routes>
         <Route path="*" element={<Auth />} />
       </Routes>
     );
   }
-  if (!onboarded && loc.pathname !== '/reset-password') return <Onboarding />;
+  if (!onboarded) return <Onboarding />;
 
   const showNav = ['/', '/reports', '/weight', '/me'].includes(loc.pathname);
   const g = (el: ReactNode) => <Gate>{el}</Gate>;
@@ -95,7 +95,6 @@ function Shell() {
         <Route path="/me" element={<Me />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/premium" element={<Premium />} />
-        <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       {showNav && <BottomNav />}

@@ -1,7 +1,7 @@
 /**
  * Abonelik / deneme süresi mantığı.
  * Kural: Uygulama ilk 3 ay (90 gün) ücretsiz. Sonrasında $9.90 abonelik gerekir.
- * Sunucu tarafında aynı kural Supabase'deki `has_access()` fonksiyonu ve RLS ile zorlanır.
+ * Sunucu tarafında aynı kural firestore.rules içindeki hasAccess() ile zorlanır.
  */
 export const TRIAL_DAYS = Number(import.meta.env.VITE_TRIAL_DAYS ?? 90) || 90;
 export const PRICE_LABEL = (import.meta.env.VITE_PRICE_LABEL as string | undefined) || '$9.90';

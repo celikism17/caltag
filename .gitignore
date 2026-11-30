@@ -3,3 +3,9 @@ dist
 .env
 .env.local
 *.local
+
+# Firebase
+.firebase/
+firebase-debug.log
+firestore-debug.log
+dist-emu

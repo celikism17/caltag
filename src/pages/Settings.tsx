@@ -9,7 +9,7 @@ import { entryName, mealLabel, reminderLabel, useGoals, useT } from '../lib/hook
 import { ACTIVITY_KEYS, GOAL_KEYS, activityDesc, activityLabel, goalLabel, macroGoals, recommendedCalories } from '../lib/nutrition';
 import { requestNotificationPermission } from '../lib/reminders';
 import { deleteCloudData, getState, resetAllLocalData, updateProfile, useStore } from '../lib/store';
-import { isCloudEnabled } from '../lib/supabase';
+import { isCloudEnabled } from '../lib/firebase';
 
 function download(name: string, content: string, type: string) {
   const blob = new Blob([content], { type });
