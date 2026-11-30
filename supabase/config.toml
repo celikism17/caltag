@@ -1,0 +1,10 @@
+# Caltag — Supabase CLI ayarları (yalnızca fonksiyon ayarları; proje kimliği `supabase link` ile bağlanır)
+[functions.create-checkout-session]
+verify_jwt = true
+
+[functions.customer-portal]
+verify_jwt = true
+
+[functions.stripe-webhook]
+# Stripe çağrıları Supabase JWT'si taşımaz; güvenlik Stripe imzası ile sağlanır.
+verify_jwt = false
