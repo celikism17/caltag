@@ -186,6 +186,7 @@ export default function AddFood() {
           <>
             <input className="input mb" type="search" autoFocus placeholder={t('af.searchPh')} value={q} onChange={(e) => setQ(e.target.value)} aria-label={t('af.searchAria')} />
             <div className="btn-row mb">
+              <Link className="btn soft small" to={`/photo?meal=${meal}&date=${date}`}>{t('ph.btn')}</Link>
               <button className="btn soft small" onClick={() => setScan(true)}>{t('af.scanBtn')}</button>
               <button className="btn soft small" onClick={() => setQuick(true)}>{t('af.quickBtn')}</button>
               <Link className="btn soft small" to={`/custom-food?meal=${meal}&date=${date}`}>{t('af.newFood')}</Link>

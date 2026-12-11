@@ -1,0 +1,105 @@
+{
+ "asure": [
+  "b-asure"
+ ],
+ "baklava": [
+  "b-baklava"
+ ],
+ "biber_dolmasi": [
+  "b-dolma-biber-etli"
+ ],
+ "borek": [
+  "b-borek-su-boregi",
+  "b-pogaca-peynirli"
+ ],
+ "cig_kofte": [
+  "b-cig-kofte"
+ ],
+ "enginar": [
+  "b-enginar-zeytinyagli"
+ ],
+ "et_sote": [
+  "b-et-sote",
+  "b-tavuk-sote"
+ ],
+ "gozleme": [
+  "b-gozleme-peynirli"
+ ],
+ "hamsi": [
+  "b-hamsi-tava"
+ ],
+ "hunkar_begendi": [
+  "b-hunkar-begendi"
+ ],
+ "icli_kofte": [
+  "b-icli-kofte"
+ ],
+ "ispanak": [
+  "b-ispanak-pismis"
+ ],
+ "izmir_kofte": [
+  "b-izmir-kofte"
+ ],
+ "karniyarik": [
+  "b-karniyarik"
+ ],
+ "kebap": [
+  "b-adana-kebap",
+  "b-tavuk-sis",
+  "b-doner-et",
+  "b-doner-tavuk",
+  "b-iskender-kebap",
+  "b-kofte-izgara"
+ ],
+ "kisir": [
+  "b-kisir"
+ ],
+ "kuru_fasulye": [
+  "b-kuru-fasulye-yemegi"
+ ],
+ "lahmacun": [
+  "b-lahmacun"
+ ],
+ "lokum": [
+  "b-lokum"
+ ],
+ "manti": [
+  "b-manti"
+ ],
+ "mucver": [
+  "b-mucver"
+ ],
+ "pirinc_pilavi": [
+  "b-pirinc-pilavi"
+ ],
+ "simit": [
+  "b-simit"
+ ],
+ "taze_fasulye": [
+  "b-taze-fasulye-zeytinyagli"
+ ],
+ "yaprak_sarma": [
+  "b-yaprak-sarma-zeytinyagli"
+ ],
+ "hamburger": [
+  "b-hamburger"
+ ],
+ "pizza": [
+  "b-pizza-karisik"
+ ],
+ "hummus": [
+  "b-humus"
+ ],
+ "steak": [
+  "b-dana-bonfile-izgara",
+  "b-kuzu-pirzola"
+ ],
+ "greek_salad": [
+  "b-coban-salata",
+  "b-mevsim-salata-soslu"
+ ],
+ "caesar_salad": [
+  "b-mevsim-salata-soslu",
+  "b-coban-salata"
+ ]
+}

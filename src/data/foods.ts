@@ -151,6 +151,14 @@ const ROWS: Row[] = [
   [['Chicken wrap (dürüm)', 'Dürüm (tavuk)', 'Wrap de pollo (dürüm)', 'Hähnchen-Wrap (Dürüm)'], 'mains', 215, 13, 22, 8.3, 1.5, 1.8, 2, 520, [['piece', 300], G]],
   [['Çiğ köfte (spicy bulgur wrap)', 'Çiğ köfte', 'Çiğ köfte (bulgur picante)', 'Çiğ Köfte (scharfe Bulgurbällchen)'], 'mains', 165, 4, 30, 3, 5, 2, 0.4, 420, [['wrap', 220], ['portion', 150], G]],
 
+  [['Artichokes in olive oil', 'Enginar (zeytinyağlı)', 'Alcachofas en aceite de oliva', 'Artischocken in Olivenöl'], 'mains', 90, 2.5, 9, 5.2, 4.5, 2.5, 0.8, 260, [['piece', 120], ['portion', 200], G]],
+  [['Beef sauté (et sote)', 'Et sote', 'Salteado de ternera (et sote)', 'Rindfleischpfanne (Et Sote)'], 'mains', 150, 16, 4, 7.8, 1, 2.5, 3, 330, [['portion', 250], G]],
+  [['İçli köfte (stuffed bulgur croquettes)', 'İçli köfte', 'İçli köfte (croquetas rellenas de bulgur)', 'İçli Köfte (gefüllte Bulgurbällchen)'], 'mains', 260, 10, 25, 13.5, 3, 1, 4, 400, [['piece', 70], G]],
+  [['İzmir köfte (meatballs with potatoes in tomato sauce)', 'İzmir köfte', 'İzmir köfte (albóndigas con patatas en salsa de tomate)', 'İzmir Köfte (Frikadellen mit Kartoffeln in Tomatensoße)'], 'mains', 135, 8, 9, 7.5, 1.3, 2.5, 2.8, 350, [['portion', 300], G]],
+  [['Zucchini fritters (mücver)', 'Mücver', 'Buñuelos de calabacín (mücver)', 'Zucchinipuffer (Mücver)'], 'mains', 190, 6, 12, 13, 1.5, 2.5, 3, 300, [['piece', 50], ['portion', 150], G]],
+  [['Kısır (bulgur salad)', 'Kısır', 'Kısır (ensalada de bulgur)', 'Kısır (Bulgursalat)'], 'veg', 165, 3.8, 24, 6, 4.5, 2.5, 0.9, 380, [['portion', 150], ['tbsp', 20], G]],
+  [['Aşure (Noah’s pudding)', 'Aşure', 'Aşure (pudín de Noé)', 'Aşure (Noahs Pudding)'], 'sweets', 140, 3, 28, 2.5, 2.5, 16, 0.4, 20, [['bowl', 200], G]],
+
   // ---- Nuts & seeds ----
   [['Almonds', 'Badem', 'Almendras', 'Mandeln'], 'nuts', 579, 21.2, 21.6, 49.9, 12.5, 4.4, 3.8, 1, [['n10', 12], ['handful', 28], G]],
   [['Walnuts', 'Ceviz', 'Nueces', 'Walnüsse'], 'nuts', 654, 15.2, 13.7, 65.2, 6.7, 2.6, 6.1, 2, [['kernel', 4], ['handful', 28], G]],

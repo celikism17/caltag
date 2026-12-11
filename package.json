@@ -5,14 +5,17 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "node scripts/check-ort.mjs && tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "test": "vitest run",
     "test:rules": "firebase emulators:exec --only firestore --project demo-caltag \"vitest run --config vitest.rules.config.ts\"",
-    "emulators": "firebase emulators:start --only auth,firestore --project demo-caltag"
+    "emulators": "firebase emulators:start --only auth,firestore --project demo-caltag",
+    "build:food-embeddings": "NODE_USE_ENV_PROXY=1 vite-node scripts/build-food-embeddings.ts",
+    "check:ort": "node scripts/check-ort.mjs"
   },
   "dependencies": {
+    "@huggingface/transformers": "^3.8.1",
     "@zxing/browser": "^0.1.5",
     "@zxing/library": "^0.21.3",
     "firebase": "^12.19.0",

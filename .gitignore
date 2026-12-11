@@ -9,3 +9,5 @@ dist
 firebase-debug.log
 firestore-debug.log
 dist-emu
+
+*.tsbuildinfo

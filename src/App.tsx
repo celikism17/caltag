@@ -18,6 +18,7 @@ import Fasting from './pages/Fasting';
 import Journal from './pages/Journal';
 import Me from './pages/Me';
 import Onboarding from './pages/Onboarding';
+import PhotoFood from './pages/PhotoFood';
 import Premium from './pages/Premium';
 import RecipeEdit from './pages/RecipeEdit';
 import Recipes from './pages/Recipes';
@@ -83,6 +84,7 @@ function Shell() {
         <Route path="/" element={g(<Diary />)} />
         <Route path="/add" element={g(<AddFood />)} />
         <Route path="/food/:id" element={g(<FoodDetail />)} />
+        <Route path="/photo" element={g(<PhotoFood />)} />
         <Route path="/custom-food/:id?" element={g(<CustomFood />)} />
         <Route path="/recipes" element={g(<Recipes />)} />
         <Route path="/recipe/:id?" element={g(<RecipeEdit />)} />
